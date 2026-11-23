@@ -8,3 +8,7 @@
 - データ由来の文字列（モデル名・ID）は `textContent` で入れ、`innerHTML` を使わない。`localStorage` は `src/storage.ts` の try/catch 付きの関数だけで触る。
 - 散布図は外部 CDN・グラフライブラリを使わず SVG で描く。色はプロバイダ別にせず役割（Pareto・選択中・その他）で付ける。
 - intelligence と領域別指数は Artificial Analysis 由来なので、フッタの帰属表示（core の `ATTRIBUTION`）を消さない。
+- デプロイの正本は `.github/workflows/openrouter-site.yml`（アンブレラ）と `scripts/deploy.sh`。手元の `just openrouter-site-deploy` は緊急用。Lambda のコードは Terraform ではなく deploy.sh が上げる（Terraform は `ignore_changes`）。
+- `deploy.sh` が触るのはバケットの `site/` prefix だけ。`data/` を消す・上書きする同期を足さない。
+- 費用は月 $0.00〜0.01 が前提（`infra/README.md`）。独自ドメイン・WAF／CloudFront 定額プラン・リクエストごとに OpenRouter を叩く構成など、費用が増える変更はユーザーに確認してから行う。`terraform apply` も実行前に確認する。
+- アカウント ID・ロール ARN・バケット名はリポジトリに書かない（`infra/backend.hcl`・`infra/terraform.tfvars` は gitignore、workflow は GitHub の Variables から読む）。

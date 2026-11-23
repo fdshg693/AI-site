@@ -13,7 +13,7 @@ OpenRouter のモデルを、価格と intelligence（Artificial Analysis 由来
 
 ## データ
 
-- 読むのは同一オリジンの `data/models.json`（core の `Snapshot` 型）だけ。本番では refresher Lambda が 6 時間ごとに S3 に書く（Step5）。ブラウザから OpenRouter は叩かない。
+- 読むのは同一オリジンの `data/models.json`（core の `Snapshot` 型）だけ。本番では refresher Lambda（`refresher/`）が 6 時間ごとに S3 に書く。ブラウザから OpenRouter は叩かない。
 - 比較の計算は `openrouter-models/core`（`tools/openrouter/src/core`）をブラウザで呼んで行う。`site/` 単体の clone では解決できないので、アンブレラ（fdshg693/AI）から作業する。
 
 ## ローカル開発
@@ -29,9 +29,18 @@ just openrouter-site-check      # typecheck・test・build
 
 `.local-data/` は Vite の dev / preview サーバーだけが `/data/models.json` として配る。`pnpm build` の `dist/` には `data/` を含めない（本番では S3 の別 prefix で、Lambda だけが書く）。
 
+## デプロイ
+
+公開 URL: https://d36nsp4c98enq3.cloudfront.net/
+
+AWS（S3＋CloudFront＋定期更新 Lambda、月 $0.00〜0.01）に置く。`main` への push で `.github/workflows/openrouter-site.yml` がビルドして `scripts/deploy.sh` で同期する。構成・初回の準備・費用の前提は [infra/README.md](infra/README.md)。
+
 ## ファイル
 
 - `src/state.ts` — 画面の状態と URL クエリの相互変換（テストあり）
 - `src/filter.ts` — core のスコープ・検索・Pareto を組み合わせた絞り込みと列ソート（テストあり）
 - `src/views/` — ランク表・散布図（SVG）・一覧・並べ比較
 - `scripts/snapshot.ts` — ローカル用スナップショットの生成（Lambda と同じ `fetchModels` → `buildSnapshot`）
+- `scripts/deploy.sh` — `dist/` と refresher のバンドルを AWS に置く（workflow と `just openrouter-site-deploy` が呼ぶ）
+- `refresher/` — 定期更新 Lambda（`src/refresh.ts` が取得と書き込み判定、`src/handler.ts` が S3 への書き込み）。tsup で core ごと `dist/index.mjs` にバンドルする
+- `infra/` — Terraform（[infra/README.md](infra/README.md)）
