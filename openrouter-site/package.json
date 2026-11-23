@@ -1,0 +1,24 @@
+{
+  "name": "openrouter-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenRouter model comparison site (static SPA reading a periodically refreshed snapshot)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "snapshot": "tsx scripts/snapshot.ts",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openrouter-models": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vite": "^8.1.5"
+  }
+}
