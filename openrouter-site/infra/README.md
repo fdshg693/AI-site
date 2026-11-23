@@ -15,13 +15,13 @@ CloudFront（*.cloudfront.net、OAC）
   └─ /*       → バケットの site/（index.html は no-cache、assets/ は immutable）
 ```
 
-| ファイル       | 中身                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------- |
-| `main.tf`      | S3 バケット（非公開）・OAC・CloudFront・キャッシュポリシー・バケットポリシー          |
-| `refresher.tf` | Lambda・ロググループ（14 日）・Lambda と Scheduler の IAM ロール・Scheduler           |
-| `deploy.tf`    | GitHub OIDC プロバイダ（既存なら参照）と、`main` だけが引き受けられるデプロイ用ロール |
-| `budget.tf`    | AWS Budgets（月 $1、ACTUAL と FORECASTED の 2 通知）                                  |
-| `bootstrap/`   | Terraform state 用の S3 バケット（このフォルダだけ local state）                      |
+| ファイル       | 中身                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.tf`      | S3 バケット（非公開）・OAC・CloudFront・キャッシュポリシー・バケットポリシー                                                            |
+| `refresher.tf` | Lambda・ロググループ（14 日）・Lambda と Scheduler の IAM ロール・Scheduler                                                             |
+| `deploy.tf`    | GitHub OIDC プロバイダ（既存なら参照）と、`main` だけが引き受けられるデプロイ用ロール                                                   |
+| `budget.tf`    | AWS Budgets（`Project = openrouter-site` タグのリソースだけで月 $1、ACTUAL と FORECASTED の 2 通知）とコスト配分タグ `Project` の有効化 |
+| `bootstrap/`   | Terraform state 用の S3 バケット（このフォルダだけ local state）                                                                        |
 
 - リージョンは `ap-northeast-1`。state は S3 backend（`use_lockfile = true` の S3 ネイティブロック。DynamoDB は使わない）。
 - バケット名にはアカウント ID が入る。アカウント ID・ロール ARN はリポジトリに書かず、`backend.hcl`・`terraform.tfvars`（gitignore）と GitHub の Variables に置く。

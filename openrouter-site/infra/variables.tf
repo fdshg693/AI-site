@@ -28,9 +28,15 @@ variable "budget_email" {
 }
 
 variable "budget_limit_usd" {
-  description = "月額予算（USD）。アカウント全体の費用に対する通知"
+  description = "月額予算（USD）。Project = openrouter-site タグの付いたリソースの費用に対する通知"
   type        = number
   default     = 1
+}
+
+variable "manage_cost_allocation_tag" {
+  description = "コスト配分タグ Project をこの Terraform で有効化するか。別の Terraform で同じキーを管理しているなら false"
+  type        = bool
+  default     = true
 }
 
 variable "refresh_schedule" {
