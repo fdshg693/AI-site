@@ -1,0 +1,8 @@
+# Terraform の作業ファイル・state・ローカル設定（example だけをコミットする）
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+backend.hcl

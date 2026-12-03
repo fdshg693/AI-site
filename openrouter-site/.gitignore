@@ -1,0 +1,3 @@
+dist/
+# `pnpm snapshot` が書くローカル開発用のスナップショット（本番の data/ は refresher Lambda だけが書く）
+.local-data/

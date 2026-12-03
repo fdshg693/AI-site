@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="OpenRouter のモデルを価格と intelligence（Artificial Analysis）で比較する" />
+    <link rel="icon" href="data:," />
+    <title>OpenRouter モデル比較</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <h1>OpenRouter モデル比較</h1>
+        <p class="muted">データ取得: <time id="fetched-at">—</time></p>
+      </div>
+      <button type="button" id="theme-toggle" aria-label="ライト/ダークの切り替え"></button>
+    </header>
+
+    <form id="controls" class="controls" onsubmit="return false">
+      <fieldset class="providers">
+        <legend>提供元</legend>
+        <div id="provider-filters"></div>
+        <div class="button-row">
+          <button type="button" id="providers-default">既定の 9 系統</button>
+          <button type="button" id="providers-all">すべて選択</button>
+          <button type="button" id="providers-none">すべて解除</button>
+        </div>
+      </fieldset>
+      <fieldset class="filters">
+        <legend>絞り込み</legend>
+        <label>検索（ID・名前） <input type="search" id="query" placeholder="例: claude, glm" autocomplete="off" /></label>
+        <label>intelligence 下限 <input type="number" id="min-index" min="0" max="100" step="1" /></label>
+        <label>context <select id="min-context"></select></label>
+        <label class="check"><input type="checkbox" id="variants" /> :free などの variant も含める</label>
+      </fieldset>
+      <fieldset class="display" id="display-controls">
+        <legend>表示</legend>
+        <span id="bucket-controls" class="inline-group">
+          <label>bucket 幅 <input type="number" id="bucket-step" min="0.5" step="1" /></label>
+          <span class="radio-group" role="radiogroup" aria-label="表示モード">
+            <label><input type="radio" name="mode" value="pareto" /> Pareto のみ</label>
+            <label><input type="radio" name="mode" value="full" /> フル表示</label>
+          </span>
+        </span>
+        <span id="axis-control" class="radio-group" role="radiogroup" aria-label="価格軸">
+          <label><input type="radio" name="axis" value="prompt" /> 入力価格</label>
+          <label><input type="radio" name="axis" value="completion" /> 出力価格</label>
+        </span>
+      </fieldset>
+    </form>
+
+    <nav id="view-tabs" class="tabs" role="tablist" aria-label="表示の切り替え"></nav>
+    <p id="summary" class="muted" aria-live="polite"></p>
+    <main id="content"><p class="muted">読み込み中…</p></main>
+
+    <footer class="site-footer">
+      <p id="attribution"></p>
+      <p>
+        モデル・価格は <a href="https://openrouter.ai/models" rel="noopener">OpenRouter Models API</a> のスナップショット（6 時間ごとに更新）。
+        取得日時: <span id="footer-fetched-at">—</span>
+      </p>
+      <p class="muted">価格は時間帯・プロンプト長による上乗せがある場合、高いほうの値です。</p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
