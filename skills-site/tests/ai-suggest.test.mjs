@@ -88,7 +88,7 @@ test("apiErrorMessage maps server error codes", () => {
 });
 
 test("chat model is fixed server-side", () => {
-  assert.equal(DEFAULT_MODEL, "minimax/minimax-m3");
+  assert.equal(DEFAULT_MODEL, "deepseek/deepseek-v4.1-flash-1214");
   assert.equal(SUGGEST_TOP_K, 10);
 });
 
