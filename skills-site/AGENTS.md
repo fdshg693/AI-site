@@ -53,11 +53,11 @@ pnpm --prefix site/skills-site run preview
 - 外部 APIキー（OpenRouter 等）はサーバー環境変数（`OPENROUTER_API_KEY`）のみで保持し、クライアントへ公開・BYOK させない。
 - 検索インデックスはビルド時生成（`catalog:build` と同タイミング、`scripts/build-search-index.mjs`）し、実行時生成しない。ライブラリは MiniSearch。成果物は `api/data/` に置き Functions が `loadJSON` する。
 - AI 提案用のスリム索引（`api/data/ai-index.json`）も同様にビルド時生成し、クライアントへ配信しない。ビルド時に `openai/text-embedding-3-small`（OpenRouter Embeddings）のベクトルを各スキルへ同梱する。埋め込み計算にも `OPENROUTER_API_KEY` を使い、鍵が無いビルドは失敗させる。成果物は `api/data/` のみ。
-- `/api/suggest` はビルド済みベクトルでクエリと類似度 top-K（10）に絞り、固定チャットモデル `minimax/minimax-m3` でレコメンドする。クライアントからモデルを選ばせない。埋め込み失敗時に全件を LLM へフォールバックしない。
+- `/api/suggest` はビルド済みベクトルでクエリと類似度 top-K（10）に絞り、固定チャットモデル `deepseek/deepseek-v4.1-flash-1214` でレコメンドする。クライアントからモデルを選ばせない。埋め込み失敗時に全件を LLM へフォールバックしない。
 
 ## AIによるスキル提案（サーバー側 OpenRouter）
 
-- AIスキル提案は SWA managed Functions（`/api/suggest`）がサーバー保持の `OPENROUTER_API_KEY` で OpenRouter を呼び出す。クライアントに APIキーを入力させない（BYOK 廃止）。チャットモデルは常に `minimax/minimax-m3`（リクエストの `model` は無視）。フロントにモデル選択UIは無い。
+- AIスキル提案は SWA managed Functions（`/api/suggest`）がサーバー保持の `OPENROUTER_API_KEY` で OpenRouter を呼び出す。クライアントに APIキーを入力させない（BYOK 廃止）。チャットモデルは常に `deepseek/deepseek-v4.1-flash-1214`（リクエストの `model` は無視）。フロントにモデル選択UIは無い。
 - 提案パイプライン: クエリを `openai/text-embedding-3-small` で埋め込み → 索引ベクトルとのコサイン類似度で top-10 → その10件だけを LLM に渡し最大5件＋日本語 reason を返す。埋め込み失敗時や索引にベクトルが無い場合は 502/503（全件 LLM フォールバックはしない）。
 - 提案用のスリム索引は `api/data/ai-index.json`（`path`/`name`/`description`/`tool`/`plugin`/`status.key` に加え、ビルド時計算の `embedding` / `embeddingHash`）で、`catalog:build` が `generated/catalog.json` と同じ解決済みデータから同時に生成する。埋め込みモデルは `openai/text-embedding-3-small`（OpenRouter Embeddings）。静的配信せず Functions バンドルに同梱する。
 - `catalog:build` にも `OPENROUTER_API_KEY` が必要（索引は gitignore のため毎回再計算する）。ローカルは `site/skills-site/.env`、CI は GitHub Actions シークレット `OPENROUTER_API_KEY` を workflow が注入する。鍵が無いビルドは失敗する（埋め込み欠落のままデプロイしない）。

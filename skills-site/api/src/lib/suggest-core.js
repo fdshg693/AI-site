@@ -1,4 +1,4 @@
-export const DEFAULT_MODEL = "minimax/minimax-m3";
+export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214";
 export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 export const OPENROUTER_TIMEOUT_MS = 30_000;
 /** Max skills passed to the chat model after embedding similarity ranking. */
