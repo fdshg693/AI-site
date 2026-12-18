@@ -2,10 +2,10 @@
 // 状態の正本は URL クエリ。localStorage には同じクエリ文字列を保存し、クエリなしで開いたときに復元する。
 import { DEFAULT_BUCKET_STEP, DEFAULT_MIN_INTELLIGENCE, DEFAULT_PROVIDERS, type PriceField } from 'openrouter-models/core';
 
-export const VIEWS = ['ranking', 'scatter', 'list', 'compare'] as const;
+const VIEWS = ['ranking', 'scatter', 'list', 'compare'] as const;
 export type ViewName = (typeof VIEWS)[number];
 
-export const SORT_KEYS = [
+const SORT_KEYS = [
   'name',
   'author',
   'intelligence',
@@ -17,7 +17,7 @@ export const SORT_KEYS = [
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
-export type DisplayMode = 'pareto' | 'full';
+type DisplayMode = 'pareto' | 'full';
 
 export type State = {
   view: ViewName;
@@ -38,7 +38,7 @@ export type State = {
   desc: boolean;
 };
 
-export const DEFAULT_STATE: Readonly<State> = Object.freeze({
+const DEFAULT_STATE: Readonly<State> = Object.freeze({
   view: 'ranking',
   providers: [...DEFAULT_PROVIDERS],
   minIndex: DEFAULT_MIN_INTELLIGENCE,

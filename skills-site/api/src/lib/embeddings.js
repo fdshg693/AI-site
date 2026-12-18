@@ -4,7 +4,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** site/skills-site/.env — fixed path used by catalog:build, /api/suggest, and skill-search. */
-export const SKILLS_SITE_ENV_PATH = path.resolve(
+const SKILLS_SITE_ENV_PATH = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../.env",
 );

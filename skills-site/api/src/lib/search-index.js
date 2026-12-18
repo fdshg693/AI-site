@@ -9,7 +9,7 @@ const DATA_ROOT = path.resolve(HERE, "../../data");
 
 let cachedIndex = null;
 
-export function loadSearchIndex() {
+function loadSearchIndex() {
   if (cachedIndex) return cachedIndex;
   const raw = fs.readFileSync(path.join(DATA_ROOT, "search-index.json"), "utf8");
   cachedIndex = MiniSearch.loadJSON(raw, SEARCH_INDEX_OPTIONS);
