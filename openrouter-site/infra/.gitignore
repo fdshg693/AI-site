@@ -5,4 +5,5 @@
 *.tfplan
 crash.log
 terraform.tfvars
+# 今は使わない。移行前の端末に残った backend.hcl（アカウント ID 入り）を誤ってコミットしないために残す
 backend.hcl

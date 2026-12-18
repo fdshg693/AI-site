@@ -23,8 +23,8 @@ CloudFront（*.cloudfront.net、OAC）
 | `budget.tf`    | AWS Budgets（`RepoPath = AI-site/openrouter-site` タグのリソースだけで月 $1、ACTUAL と FORECASTED の 2 通知） |
 | `bootstrap/`   | Terraform state 用の S3 バケット（このフォルダだけ local state）                                              |
 
-- リージョンは `ap-northeast-1`。state は S3 backend（`use_lockfile = true` の S3 ネイティブロック。DynamoDB は使わない）。
-- バケット名にはアカウント ID が入る。アカウント ID・ロール ARN はリポジトリに書かず、`backend.hcl`・`terraform.tfvars`（gitignore）と GitHub の Variables に置く。
+- リージョンは `ap-northeast-1`。state はアカウントの共有 state バケット（aws-study が管理）の `AI-site/openrouter-site/prod/terraform.tfstate` に置く（`use_lockfile = true` の S3 ネイティブロック。DynamoDB は使わない）。bucket 以外の設定は `backend/prod.hcl`、bucket は `just openrouter-site-init` がアカウント ID から組み立てて渡す。
+- バケット名にはアカウント ID が入る。アカウント ID・ロール ARN はリポジトリに書かず、`terraform.tfvars`（gitignore）と GitHub の Variables に置く。
 - **Lambda のコードの正本は workflow**（`../scripts/deploy.sh`）。Terraform は初回のダミーコードだけを持ち、`ignore_changes` でコードの差分を無視する。
 
 ## 認証
@@ -56,7 +56,6 @@ CloudFront（*.cloudfront.net、OAC）
 
    ```sh
    cd site/openrouter-site/infra
-   cp backend.hcl.example backend.hcl            # bucket を bootstrap の出力 state_bucket に
    cp terraform.tfvars.example terraform.tfvars  # budget_email を書く
    ```
 
@@ -65,8 +64,8 @@ CloudFront（*.cloudfront.net、OAC）
 3. **本体**
 
    ```sh
-   terraform -chdir=site/openrouter-site/infra init -backend-config=backend.hcl
-   terraform -chdir=site/openrouter-site/infra apply
+   just openrouter-site-init
+   mise exec -- terraform -chdir=site/openrouter-site/infra apply
    ```
 
    Budgets の通知先には AWS から確認メールは来ない（そのまま届く）。
@@ -85,7 +84,7 @@ CloudFront（*.cloudfront.net、OAC）
 - デプロイは `main` への push（`site`・`tools` のポインタ、`pnpm-lock.yaml` などの変更）で `.github/workflows/openrouter-site.yml` が行う。サブモジュールの中の `site/openrouter-site/`・`tools/openrouter/` に差分が無ければ飛ばす。`workflow_dispatch` なら必ずデプロイする。
 - 手元の `just openrouter-site-deploy` は緊急用。
 - スナップショットの更新状況は CloudWatch Logs の `/aws/lambda/openrouter-site-refresher` で見る。取得に失敗したとき・件数が `min_models`（既定 100）未満のときは上書きせずにエラーで終わり、サイトは前回のデータを出し続ける。
-- インフラの変更は `just openrouter-site-plan` で差分を見てから `terraform -chdir=site/openrouter-site/infra apply`。
+- インフラの変更は `just openrouter-site-plan` で差分を見てから `mise exec -- terraform -chdir=site/openrouter-site/infra apply`（`openrouter-site-plan` が先に `init` で共有 state につなぐ）。
 
 ## 壊し方
 

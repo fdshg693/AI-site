@@ -2,15 +2,6 @@
 # 月額だけに対する通知で、止める機能は無い。アカウントの他のデプロイの費用は数えない。
 # タグを付ける前の費用は数えず、付けてから反映まで最大 24 時間かかる。
 
-# コスト配分タグ Project は他の予算も使うので、有効のまま Terraform の管理からだけ外す
-removed {
-  from = aws_ce_cost_allocation_tag.project
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 # RepoPath のコスト配分タグは aws-study が管理する。ここで aws_ce_cost_allocation_tag を作らない
 resource "aws_budgets_budget" "monthly" {
   name         = "${local.name}-monthly"
