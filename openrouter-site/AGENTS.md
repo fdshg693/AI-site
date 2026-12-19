@@ -11,4 +11,4 @@
 - デプロイの正本は `.github/workflows/openrouter-site.yml`（アンブレラ）と `scripts/deploy.sh`。手元の `just openrouter-site-deploy` は緊急用。Lambda のコードは Terraform ではなく deploy.sh が上げる（Terraform は `ignore_changes`）。
 - `deploy.sh` が触るのはバケットの `site/` prefix だけ。`data/` を消す・上書きする同期を足さない。
 - 費用は月 $0.00〜0.01 が前提（`infra/README.md`）。独自ドメイン・WAF／CloudFront 定額プラン・リクエストごとに OpenRouter を叩く構成など、費用が増える変更はユーザーに確認してから行う。`terraform apply` も実行前に確認する。
-- アカウント ID・ロール ARN・バケット名はリポジトリに書かない（`infra/backend.hcl`・`infra/terraform.tfvars` は gitignore、workflow は GitHub の Variables から読む）。
+- アカウント ID・ロール ARN・バケット名はリポジトリに書かない（`infra/terraform.tfvars` は gitignore、workflow は GitHub の Variables から読む。state の bucket は `just openrouter-site-init` が組み立てて渡すので、`infra/backend/prod.hcl` に書かない）。
