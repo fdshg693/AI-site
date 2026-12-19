@@ -1,0 +1,6 @@
+version = "1.1.0"
+repo = "AI-site"
+
+[[project]]
+path = "openrouter-site"
+repo_path = "AI-site/openrouter-site"
