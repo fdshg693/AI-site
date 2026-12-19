@@ -15,17 +15,20 @@ CloudFront（*.cloudfront.net、OAC）
   └─ /*       → バケットの site/（index.html は no-cache、assets/ は immutable）
 ```
 
-| ファイル       | 中身                                                                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `main.tf`      | S3 バケット（非公開）・OAC・CloudFront・キャッシュポリシー・バケットポリシー                                                            |
-| `refresher.tf` | Lambda・ロググループ（14 日）・Lambda と Scheduler の IAM ロール・Scheduler                                                             |
-| `deploy.tf`    | GitHub OIDC プロバイダ（既存なら参照）と、`main` だけが引き受けられるデプロイ用ロール                                                   |
-| `budget.tf`    | AWS Budgets（`Project = openrouter-site` タグのリソースだけで月 $1、ACTUAL と FORECASTED の 2 通知）とコスト配分タグ `Project` の有効化 |
-| `bootstrap/`   | Terraform state 用の S3 バケット（このフォルダだけ local state）                                                                        |
+| ファイル       | 中身                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `main.tf`      | S3 バケット（非公開）・OAC・CloudFront・キャッシュポリシー・バケットポリシー                                  |
+| `refresher.tf` | Lambda・ロググループ（14 日）・Lambda と Scheduler の IAM ロール・Scheduler                                   |
+| `deploy.tf`    | GitHub OIDC プロバイダ（既存なら参照）と、`main` だけが引き受けられるデプロイ用ロール                         |
+| `budget.tf`    | AWS Budgets（`RepoPath = AI-site/openrouter-site` タグのリソースだけで月 $1、ACTUAL と FORECASTED の 2 通知） |
 
-- リージョンは `ap-northeast-1`。state は S3 backend（`use_lockfile = true` の S3 ネイティブロック。DynamoDB は使わない）。
-- バケット名にはアカウント ID が入る。アカウント ID・ロール ARN はリポジトリに書かず、`backend.hcl`・`terraform.tfvars`（gitignore）と GitHub の Variables に置く。
+- リージョンは `ap-northeast-1`。state はアカウントの共有 state バケット（aws-study が管理）の `AI-site/openrouter-site/prod/terraform.tfstate` に置く（`use_lockfile = true` の S3 ネイティブロック。DynamoDB は使わない）。bucket 以外の設定は `backend/prod.hcl`、bucket は `just openrouter-site-init` がアカウント ID から組み立てて渡す。
+- バケット名にはアカウント ID が入る。アカウント ID・ロール ARN はリポジトリに書かず、`terraform.tfvars`（gitignore）と GitHub の Variables に置く。
 - **Lambda のコードの正本は workflow**（`../scripts/deploy.sh`）。Terraform は初回のダミーコードだけを持ち、`ignore_changes` でコードの差分を無視する。
+
+## 認証
+
+共通規約（[site/AGENTS.md](../../AGENTS.md#aws-の共通規約)）は公開 Web に IdP 認証を勧めるが、このサイトには付けない。公開情報（OpenRouter のモデル一覧）だけの静的サイトで、利用者のデータも書き込みの口も無いため。
 
 ## 費用の前提
 
@@ -39,35 +42,25 @@ CloudFront（*.cloudfront.net、OAC）
 
 アンブレラのルートで、AWS CLI がこのアカウントで認証済みの状態から行う。
 
-1. **state バケット**（1 回だけ）
-
-   ```sh
-   terraform -chdir=site/openrouter-site/infra/bootstrap init
-   terraform -chdir=site/openrouter-site/infra/bootstrap apply
-   ```
-
-   `bootstrap/terraform.tfstate` は gitignore。失っても `terraform import` で取り戻せる。バケットは `prevent_destroy` 付き。
-
-2. **ローカル設定**
+1. **ローカル設定**
 
    ```sh
    cd site/openrouter-site/infra
-   cp backend.hcl.example backend.hcl            # bucket を bootstrap の出力 state_bucket に
    cp terraform.tfvars.example terraform.tfvars  # budget_email を書く
    ```
 
    GitHub の OIDC プロバイダ（`token.actions.githubusercontent.com`）がアカウントに既にあるかを `aws iam list-open-id-connect-providers` で確かめ、無ければ `create_github_oidc_provider = true` にする（重複作成はエラー）。
 
-3. **本体**
+2. **本体**
 
    ```sh
-   terraform -chdir=site/openrouter-site/infra init -backend-config=backend.hcl
-   terraform -chdir=site/openrouter-site/infra apply
+   just openrouter-site-init
+   mise exec -- terraform -chdir=site/openrouter-site/infra apply
    ```
 
    Budgets の通知先には AWS から確認メールは来ない（そのまま届く）。
 
-4. **コードとデータ**
+3. **コードとデータ**
 
    ```sh
    just openrouter-site-deploy          # dist/ を site/ に同期し、refresher のコードを上げる
@@ -81,7 +74,7 @@ CloudFront（*.cloudfront.net、OAC）
 - デプロイは `main` への push（`site`・`tools` のポインタ、`pnpm-lock.yaml` などの変更）で `.github/workflows/openrouter-site.yml` が行う。サブモジュールの中の `site/openrouter-site/`・`tools/openrouter/` に差分が無ければ飛ばす。`workflow_dispatch` なら必ずデプロイする。
 - 手元の `just openrouter-site-deploy` は緊急用。
 - スナップショットの更新状況は CloudWatch Logs の `/aws/lambda/openrouter-site-refresher` で見る。取得に失敗したとき・件数が `min_models`（既定 100）未満のときは上書きせずにエラーで終わり、サイトは前回のデータを出し続ける。
-- インフラの変更は `just openrouter-site-plan` で差分を見てから `terraform -chdir=site/openrouter-site/infra apply`。
+- インフラの変更は `just openrouter-site-plan` で差分を見てから `mise exec -- terraform -chdir=site/openrouter-site/infra apply`（`openrouter-site-plan` が先に `init` で共有 state につなぐ）。
 
 ## 壊し方
 
@@ -89,4 +82,4 @@ CloudFront（*.cloudfront.net、OAC）
 terraform -chdir=site/openrouter-site/infra destroy   # バケットは force_destroy なので中身ごと消える
 ```
 
-state バケットも消すときは、`bootstrap/main.tf` の `prevent_destroy` を外してから中身（全バージョン）を空にし、`terraform -chdir=site/openrouter-site/infra/bootstrap destroy`。GitHub の Variables（`OPENROUTER_SITE_*`）も消す。
+共有 state バケットはアカウントのほかのプロジェクトも使うので、壊すときも消さない。GitHub の Variables（`OPENROUTER_SITE_*`）も消す。
