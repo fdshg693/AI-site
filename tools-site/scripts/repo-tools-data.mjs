@@ -15,7 +15,7 @@ const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIRECTORY, "..", "..", "..");
 const REPO_TOOLS_YAML_PATH = path.join(REPO_ROOT, "registry", "repo-tools.yaml");
 
-export function loadReleasedTools(filePath = REPO_TOOLS_YAML_PATH) {
+function loadReleasedTools(filePath = REPO_TOOLS_YAML_PATH) {
   const data = yaml.load(fs.readFileSync(filePath, "utf8"));
   if (!data || typeof data !== "object" || !data.tools || typeof data.tools !== "object") {
     throw new Error(`${filePath}: expected a top-level 'tools' mapping`);
