@@ -24,14 +24,10 @@ export function missingRequiredKeyMessage(key, envPath = SKILLS_SITE_ENV_PATH) {
 
 /** Shared OpenRouter embedding constants and helpers (build-time + suggest runtime). */
 
-export const EMBEDDING_MODEL = "openai/text-embedding-3-small";
-export const EMBEDDING_DIMENSIONS = 1536;
+/** OpenAI embedding models are region-blocked (403) from production, which runs in Hong Kong. */
+export const EMBEDDING_MODEL = "qwen/qwen3-embedding-8b";
+export const EMBEDDING_DIMENSIONS = 1024;
 export const OPENROUTER_EMBEDDINGS_URL = "https://openrouter.ai/api/v1/embeddings";
-/**
- * Pin to Azure: from the production region (East Asia) the unpinned call is rejected with 403.
- * Fallbacks stay off so a request never moves to another provider.
- */
-export const EMBEDDING_PROVIDER = Object.freeze({ only: ["azure"], allow_fallbacks: false });
 
 /**
  * Fixed embedding input format for skill vectors.
@@ -61,7 +57,6 @@ export async function fetchEmbeddings(texts, { apiKey, fetchImpl = fetch, signal
       model: EMBEDDING_MODEL,
       input: texts,
       dimensions: EMBEDDING_DIMENSIONS,
-      provider: EMBEDDING_PROVIDER,
     }),
     signal,
   });

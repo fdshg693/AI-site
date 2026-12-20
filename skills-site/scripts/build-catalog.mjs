@@ -177,7 +177,7 @@ async function writeSkillZip(skill, destination) {
  * resolved-meta skill list used to build catalog.json so the two artifacts
  * never diverge. Written under `api/data/` (not public/) so it is not
  * exposed as a static asset. Each skill includes a build-time embedding
- * (`openai/text-embedding-3-small`) for suggest top-K filtering.
+ * (`qwen/qwen3-embedding-8b`) for suggest top-K filtering.
  *
  * @param {Array} skillsWithResolvedMeta
  * @param {{ attachEmbeddings?: typeof attachSkillEmbeddings, previousIndex?: object | null }} [options]
