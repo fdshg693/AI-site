@@ -94,7 +94,7 @@ test("chat model is fixed server-side", () => {
   assert.equal(SUGGEST_TOP_K, 10);
 });
 
-test("fetchEmbeddings pins the provider to Azure without fallbacks", async () => {
+test("fetchEmbeddings requests the fixed model and dimensions", async () => {
   let body;
   const embedding = new Array(EMBEDDING_DIMENSIONS).fill(0);
   const result = await fetchEmbeddings(["q"], {
@@ -105,8 +105,8 @@ test("fetchEmbeddings pins the provider to Azure without fallbacks", async () =>
     },
   });
   assert.deepEqual(result, [embedding]);
-  assert.equal(body.model, EMBEDDING_MODEL);
-  assert.deepEqual(body.provider, { only: ["azure"], allow_fallbacks: false });
+  assert.deepEqual(body, { model: EMBEDDING_MODEL, input: ["q"], dimensions: EMBEDDING_DIMENSIONS });
+  assert.equal(EMBEDDING_MODEL, "qwen/qwen3-embedding-8b");
 });
 
 test("cosineSimilarity ranks identical and orthogonal vectors", () => {
