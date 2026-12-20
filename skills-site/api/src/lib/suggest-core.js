@@ -68,3 +68,15 @@ export function matchSuggestions(parsed, index) {
       };
     });
 }
+
+/**
+ * Body of a 502 response. Production has no log sink, so the failing stage and the upstream HTTP
+ * status are returned to the caller; upstream response text is never included.
+ * @param {"embedding" | "chat" | "parse" | "unexpected"} stage
+ * @param {number} [status]
+ */
+export function upstreamErrorBody(stage, status) {
+  const body = { error: "upstream_error", stage };
+  if (Number.isInteger(status)) body.upstreamStatus = status;
+  return body;
+}

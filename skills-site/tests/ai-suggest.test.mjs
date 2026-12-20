@@ -12,6 +12,7 @@ import {
   extractText,
   matchSuggestions,
   parseSuggestions,
+  upstreamErrorBody,
 } from "../api/src/lib/suggest-core.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -136,4 +137,13 @@ test("AISuggest React component calls /api/suggest without model selection UI", 
 
 test("public ai-suggest.js is removed after server migration", () => {
   assert.equal(fs.existsSync(path.join(here, "..", "public", "ai-suggest.js")), false);
+});
+
+test("upstreamErrorBody reports only the failing stage and the upstream status", () => {
+  assert.deepEqual(upstreamErrorBody("embedding", 403), {
+    error: "upstream_error",
+    stage: "embedding",
+    upstreamStatus: 403,
+  });
+  assert.deepEqual(upstreamErrorBody("parse"), { error: "upstream_error", stage: "parse" });
 });
