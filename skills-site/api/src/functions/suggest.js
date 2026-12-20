@@ -13,6 +13,7 @@ import {
   extractText,
   matchSuggestions,
   parseSuggestions,
+  upstreamErrorBody,
 } from "../lib/suggest-core.js";
 
 const SUGGEST_RATE = { max: 10, windowMs: 60_000 };
@@ -36,6 +37,11 @@ function json(status, body, headers = {}) {
 
 function errorResponse(status, code, headers = {}) {
   return json(status, { error: code }, headers);
+}
+
+function upstreamError(stage, status) {
+  console.error(`suggest: upstream failure (stage=${stage}, status=${status ?? "none"})`);
+  return json(502, upstreamErrorBody(stage, status));
 }
 
 async function callOpenRouter({ apiKey, messages, signal }) {
@@ -119,7 +125,7 @@ app.http("suggest", {
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") throw error;
         if (error?.status === 429) return errorResponse(429, "rate_limited");
-        return errorResponse(502, "upstream_error");
+        return upstreamError("embedding", error?.status);
       }
 
       const candidates = topKByEmbedding(queryEmbedding, skills, SUGGEST_TOP_K);
@@ -135,7 +141,7 @@ app.http("suggest", {
 
       if (!response.ok) {
         if (response.status === 429) return errorResponse(429, "rate_limited");
-        return errorResponse(502, "upstream_error");
+        return upstreamError("chat", response.status);
       }
 
       const data = await response.json();
@@ -144,7 +150,7 @@ app.http("suggest", {
       try {
         matched = matchSuggestions(parseSuggestions(content), candidates);
       } catch {
-        return errorResponse(502, "upstream_error");
+        return upstreamError("parse");
       }
 
       const body = { suggestions: publicSuggestions(matched) };
@@ -154,7 +160,7 @@ app.http("suggest", {
       if (error instanceof Error && error.name === "AbortError") {
         return errorResponse(504, "timeout");
       }
-      return errorResponse(502, "upstream_error");
+      return upstreamError("unexpected");
     } finally {
       clearTimeout(timeout);
     }
