@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { apiErrorMessage, skillHref } from "../src/lib/ai-suggest.mjs";
 import { cosineSimilarity, topKByEmbedding } from "../api/src/lib/embedding-similarity.js";
+import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, fetchEmbeddings } from "../api/src/lib/embeddings.js";
 import {
   DEFAULT_MODEL,
   SUGGEST_TOP_K,
@@ -91,6 +92,21 @@ test("apiErrorMessage maps server error codes", () => {
 test("chat model is fixed server-side", () => {
   assert.equal(DEFAULT_MODEL, "deepseek/deepseek-v4.1-flash-1214");
   assert.equal(SUGGEST_TOP_K, 10);
+});
+
+test("fetchEmbeddings pins the provider to Azure without fallbacks", async () => {
+  let body;
+  const embedding = new Array(EMBEDDING_DIMENSIONS).fill(0);
+  const result = await fetchEmbeddings(["q"], {
+    apiKey: "test-key",
+    fetchImpl: async (_url, init) => {
+      body = JSON.parse(init.body);
+      return Response.json({ data: [{ index: 0, embedding }] });
+    },
+  });
+  assert.deepEqual(result, [embedding]);
+  assert.equal(body.model, EMBEDDING_MODEL);
+  assert.deepEqual(body.provider, { only: ["azure"], allow_fallbacks: false });
 });
 
 test("cosineSimilarity ranks identical and orthogonal vectors", () => {

@@ -59,6 +59,7 @@ pnpm --prefix site/skills-site run preview
 
 - AIスキル提案は SWA managed Functions（`/api/suggest`）がサーバー保持の `OPENROUTER_API_KEY` で OpenRouter を呼び出す。クライアントに APIキーを入力させない（BYOK 廃止）。チャットモデルは常に `deepseek/deepseek-v4.1-flash-1214`（リクエストの `model` は無視）。フロントにモデル選択UIは無い。
 - 提案パイプライン: クエリを `openai/text-embedding-3-small` で埋め込み → 索引ベクトルとのコサイン類似度で top-10 → その10件だけを LLM に渡し最大5件＋日本語 reason を返す。埋め込み失敗時や索引にベクトルが無い場合は 502/503（全件 LLM フォールバックはしない）。
+- 埋め込みのリクエストは、OpenRouter の提供元を Azure だけに固定する（`api/src/lib/embeddings.js` の `EMBEDDING_PROVIDER`。別の提供元へ切り替えない）。ビルド時と実行時で同じ設定を使う。理由は「障害時の確認」の 403 の項。
 - 提案用のスリム索引は `api/data/ai-index.json`（`path`/`name`/`description`/`tool`/`plugin`/`status.key` に加え、ビルド時計算の `embedding` / `embeddingHash`）で、`catalog:build` が `generated/catalog.json` と同じ解決済みデータから同時に生成する。埋め込みモデルは `openai/text-embedding-3-small`（OpenRouter Embeddings）。静的配信せず Functions バンドルに同梱する。
 - `catalog:build` にも `OPENROUTER_API_KEY` が必要（索引は gitignore のため毎回再計算する）。ローカルは `site/skills-site/.env`、CI は GitHub Actions シークレット `OPENROUTER_API_KEY` を workflow が注入する。鍵が無いビルドは失敗する（埋め込み欠落のままデプロイしない）。
 - 全文検索はビルド時 MiniSearch インデックス（`api/data/search-index.json`）を `/api/search` が参照する。テキスト検索はサーバー、ツール／プラグイン／ステータス絞り込みはクライアントと併用。
@@ -95,6 +96,8 @@ GitHub Actionsの .github/workflows/skill-site.yml は、Pull Requestではカ�
 - verifyが失敗した場合は、公開対象の登録、frontmatter、ZIP、.env混入の検証エラーを修正してから再実行します。deployは実行されません。
 - deployが失敗した場合は、GitHub repository Secretの名前と値、Static Web Appのdeployment token、just azure-urlの対象リソースを確認します。必要ならjust azure-set-github-secretでtokenを更新します。
 - デプロイ自体は成功しているのに `/api/suggest` が503 `{"error":"unavailable"}` を返す場合は、まず `just azure-openrouter-key-status` で `OPENROUTER_API_KEY` がApplication settingとして設定済みかを確認する（GitHub Actionsのデプロイはこの値を注入しないため、リソース再作成直後などは未設定になりやすい）。未設定なら `just azure-set-openrouter-key` で反映する。
+- `/api/suggest` が502 `{"error":"upstream_error"}` を返す場合は、応答の `stage`（`embedding`＝埋め込み、`chat`＝チャット、`parse`＝回答の解釈、`unexpected`＝その他）と `upstreamStatus`（OpenRouter のHTTPステータス）で失敗箇所を絞り込む。本番にはログの保存先が無い。
+  - 2026-12-20 に、提供元を固定しない埋め込みの呼び出しが本番（East Asia）からだけ `stage: "embedding"`・`upstreamStatus: 403` で拒否された。OpenAI の地域制限と推測して（403の本文は未確認）、提供元を Azure に固定した。ローカルやCIでの成功は本番から通る証拠にならないので、本番のURLで確かめる。
 - 公開対象やサイトの変更は、生成物を手編集せず、ソースと生成スクリプトを変更してからjust skills-site-checkで確認します。
 
 サイト生成処理とAstroの静的出力はホスティングサービスから独立しています。将来Firebaseへ移行する場合は、BicepとAzure用workflowをFirebase用のリソース定義・デプロイworkflowへ置き換え、カタログスキーマ・ZIP仕様・UIはそのまま利用できます。
