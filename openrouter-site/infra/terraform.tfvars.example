@@ -3,6 +3,6 @@ budget_email = "you@example.com"
 
 # 既定値を変えるときだけ書く
 # aws_region                  = "ap-northeast-1"
-# github_repository           = "fdshg693/AI"
+# github_repository           = "fdshg693@117430789/AI@1452598642"  # `gh api repos/OWNER/REPO/actions/oidc/customization/sub` の sub_claim_prefix から先頭の repo: を除いた値
 # create_github_oidc_provider = false  # アカウントに token.actions.githubusercontent.com が無ければ true
 # budget_limit_usd            = 1

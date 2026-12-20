@@ -5,9 +5,9 @@ variable "aws_region" {
 }
 
 variable "github_repository" {
-  description = "デプロイを許す GitHub リポジトリ（OWNER/REPO）"
+  description = "デプロイを許す GitHub リポジトリ（OIDC トークンの sub に入る形。OWNER@OWNER_ID/REPO@REPO_ID）"
   type        = string
-  default     = "fdshg693/AI"
+  default     = "fdshg693@117430789/AI@1452598642"
 }
 
 variable "github_deploy_ref" {
