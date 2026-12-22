@@ -6,7 +6,7 @@
     "X-Frame-Options": "DENY"
   },
   "platform": {
-    "apiRuntime": "node:20"
+    "apiRuntime": "node:22"
   },
   "responseOverrides": {
     "404": {

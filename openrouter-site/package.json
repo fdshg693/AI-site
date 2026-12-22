@@ -16,7 +16,7 @@
     "openrouter-models": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.17.0",
+    "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
     "vite": "^8.1.5"
