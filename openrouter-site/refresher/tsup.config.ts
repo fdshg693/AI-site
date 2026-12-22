@@ -6,7 +6,7 @@ export default defineConfig({
   entry: { index: 'src/handler.ts' },
   format: ['esm'],
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   outExtension: () => ({ js: '.mjs' }),
   clean: true,
   bundle: true,
