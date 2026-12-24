@@ -80,6 +80,8 @@ test("normalizes the meta block to always have every meta_field.yaml key, backfi
   assert.deepEqual(Object.keys(noMeta).sort(), [
     "dependencies",
     "description",
+    "needsHooks",
+    "needsSkills",
     "requiresEnv",
     "requiresHooks",
     "requiresInstall",
@@ -168,7 +170,7 @@ test("overrides can exclude a registered skill or an entire registered source", 
   assert.equal(excludedSource.skills.length, 0);
 });
 
-test("resolves requires_skills to unique/none/multiple matches, and requires_repo_tools to existing/missing paths", async () => {
+test("resolves needs_skills/requires_skills to unique/none/multiple matches, and requires_repo_tools to existing/missing paths", async () => {
   const root = await fs.promises.mkdtemp(path.join(os.tmpdir(), "skill-site-test-"));
   const skillRoot = path.join(root, "tool", "plugin", "skills");
   await fs.promises.mkdir(path.join(skillRoot, "target"), { recursive: true });
@@ -197,6 +199,8 @@ test("resolves requires_skills to unique/none/multiple matches, and requires_rep
       "name: consumer-skill",
       "description: consumer",
       "meta:",
+      "  needs_skills: target-skill",
+      "  needs_hooks: hook_a, hook_b",
       "  requires_skills: target-skill, dup-skill, missing-skill",
       "  requires_hooks: none",
       "  requires_repo_tools: tools/aim, does/not/exist",
@@ -218,6 +222,14 @@ test("resolves requires_skills to unique/none/multiple matches, and requires_rep
   });
 
   const consumer = result.catalog.skills.find((skill) => skill.name === "consumer-skill");
+  assert.deepEqual(consumer.meta.needsSkills, [
+    { name: "target-skill", path: "tool/plugin/skills/target/SKILL.md" },
+  ]);
+  const scenarios = "agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios";
+  assert.deepEqual(consumer.meta.needsHooks, [
+    { text: "hook_a", href: githubUrl("tree", `${scenarios}/hook_a`) },
+    { text: "hook_b", href: githubUrl("tree", `${scenarios}/hook_b`) },
+  ]);
   assert.deepEqual(consumer.meta.requiresSkills, [
     { name: "target-skill", path: "tool/plugin/skills/target/SKILL.md" },
     { name: "dup-skill", path: null },
@@ -230,6 +242,8 @@ test("resolves requires_skills to unique/none/multiple matches, and requires_rep
   ]);
 
   const target = result.catalog.skills.find((skill) => skill.name === "target-skill");
+  assert.deepEqual(target.meta.needsSkills, []);
+  assert.deepEqual(target.meta.needsHooks, []);
   assert.deepEqual(target.meta.requiresSkills, []);
   assert.equal(target.meta.requiresHooks, null);
 });

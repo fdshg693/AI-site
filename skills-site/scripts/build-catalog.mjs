@@ -28,18 +28,20 @@ const SEARCH_INDEX_PATH = path.join(API_DATA_ROOT, "search-index.json");
 
 const githubUrl = createGithubUrl(loadSubmodules(REPO_ROOT));
 
+const HOOK_SCENARIOS_PATH = "agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios";
+
 function isUnset(value) {
   return !value || value.trim() === "" || value.trim().toLowerCase() === "none";
 }
 
 /**
- * `meta.requiresSkills` (comma-separated skill names) resolved against the
+ * `meta.needsSkills` / `meta.requiresSkills` (comma-separated skill names) resolved against the
  * full catalog's `frontmatter.name`s. Only a unique name match becomes an
  * in-site link (`path` set); 0 or multiple matches stay plain text (`path:
  * null`) since a bare name cannot safely be resolved further (skill names
  * are not guaranteed unique across the catalog).
  */
-function resolveRequiresSkills(value, allSkills) {
+function resolveSkillNames(value, allSkills) {
   if (isUnset(value)) return [];
   return value
     .split(",")
@@ -52,6 +54,20 @@ function resolveRequiresSkills(value, allSkills) {
 }
 
 /**
+ * `meta.needsHooks` (comma-separated hook ids, checked against the hook catalog
+ * by maintenance/scripts/skill/check/check_needs.py): one link per id to its
+ * scenario directory.
+ */
+function resolveNeedsHooks(value) {
+  if (isUnset(value)) return [];
+  return value
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .map((id) => ({ text: id, href: githubUrl("tree", `${HOOK_SCENARIOS_PATH}/${id}`) }));
+}
+
+/**
  * `meta.requiresHooks` is free text (not a structured list), so the whole
  * value is wrapped in a single link to where hook sources live (the
  * agent-tooling hook scenarios, one directory per hook id). Returns null when
@@ -59,7 +75,7 @@ function resolveRequiresSkills(value, allSkills) {
  */
 function resolveRequiresHooks(value) {
   if (isUnset(value)) return null;
-  return { text: value, href: githubUrl("tree", "agent-compat/hooks/agent-tooling/agent_tooling/hooks/scenarios") };
+  return { text: value, href: githubUrl("tree", HOOK_SCENARIOS_PATH) };
 }
 
 /**
@@ -85,7 +101,9 @@ function resolveRequiresRepoTools(value, repoRoot) {
 function resolveMetaLinks(meta, allSkills, repoRoot) {
   return {
     ...meta,
-    requiresSkills: resolveRequiresSkills(meta.requiresSkills, allSkills),
+    needsSkills: resolveSkillNames(meta.needsSkills, allSkills),
+    needsHooks: resolveNeedsHooks(meta.needsHooks),
+    requiresSkills: resolveSkillNames(meta.requiresSkills, allSkills),
     requiresHooks: resolveRequiresHooks(meta.requiresHooks),
     requiresRepoTools: resolveRequiresRepoTools(meta.requiresRepoTools, repoRoot),
   };
@@ -217,8 +235,8 @@ export async function buildPublication({
   await fs.promises.mkdir(generatedRoot, { recursive: true });
   await fs.promises.mkdir(downloadRoot, { recursive: true });
 
-  // Resolve requiresSkills/requiresHooks/requiresRepoTools only once every
-  // skill's catalog entry is known (requiresSkills needs the full name list).
+  // Resolve the link-bearing fields only once every skill's catalog entry is
+  // known (needsSkills/requiresSkills need the full name list).
   const skillsWithResolvedMeta = skills.map((skill) => ({
     ...skill,
     meta: resolveMetaLinks(skill.meta, skills, repoRoot),

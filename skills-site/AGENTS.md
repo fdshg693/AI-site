@@ -40,7 +40,7 @@ pnpm --prefix site/skills-site run preview
 - `site/skills-site/generated/` と `site/skills-site/public/downloads/` の生成物は、ローカルビルドまたはCIで毎回再生成し、手編集しない。
 - ZIPはスキルフォルダ配下のファイルを含めるが、ファイル名が `.env` のファイルは大文字小文字を区別せず除外する。シンボリックリンクとスキルルート外へ解決されるパスは含めない。
 - 公開前にカタログとZIPの検証を実行し、未登録の `SKILL.md`、必須frontmatter不足、危険なパス、`.env` の同梱を見逃さない。
-- カタログには`SKILL.md`の`meta:`ブロックの構造化情報（`requiresSkills`/`requiresHooks`/`requiresRepoTools`の解決結果を含む）も含まれる。リンク解決ロジックの決定事項は`.claude/plans/skills-site-meta-display/01-data-layer.md`を参照。
+- カタログには`SKILL.md`の`meta:`ブロックの構造化情報（`needsSkills`/`needsHooks`/`requiresSkills`/`requiresHooks`/`requiresRepoTools`の解決結果を含む）も含まれる。リンク解決ロジックの決定事項は`.claude/plans/skills-site-meta-display/01-data-layer.md`を参照。
 - 公開workflowは `site/skills-site/dist` と `site/skills-site/api`（SWA managed Functions）をデプロイする。リポジトリルートやサイトのソースをAzure Static Web Appsへ直接公開しない。
 - Azureのdeployment tokenはGitHub Actions Secretからのみ読み込み、`.env`・Bicepの出力・リポジトリファイルへ保存しない。
 - OpenRouter 等のサーバー秘密値（`OPENROUTER_API_KEY`）は SWA の Application settings にのみ置き、クライアントやリポジトリへ漏らさない。

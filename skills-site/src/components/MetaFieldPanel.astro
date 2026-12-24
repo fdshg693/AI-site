@@ -1,9 +1,9 @@
 ---
-// Renders the 9 SKILL.md `meta:` subfields (meta_field.yaml is the SSOT for
+// Renders the SKILL.md `meta:` subfields (meta_field.yaml is the SSOT for
 // their labels/format/default) as a label+value list. A field whose value
 // equals its meta_field.yaml default (e.g. "none") is still shown as a row,
 // just muted, so skills can be compared side by side without rows jumping
-// around. requiresSkills/requiresHooks/requiresRepoTools were already
+// around. needs*/requiresSkills/requiresHooks/requiresRepoTools were already
 // resolved to link-bearing structures by build-catalog.mjs; everything else
 // is a plain scalar string.
 import { metaFieldRegistry, skillHref } from "../lib/catalog.js";
@@ -15,7 +15,7 @@ const meta = skill.meta;
   {metaFieldRegistry.map((entry) => {
     const value = meta[entry.camelField];
     let body;
-    if (entry.camelField === "requiresSkills") {
+    if (entry.camelField === "needsSkills" || entry.camelField === "requiresSkills") {
       body = value.length === 0 ? (
         <span class="meta-field-muted">なし</span>
       ) : (
@@ -42,7 +42,7 @@ const meta = skill.meta;
           <span class="visually-hidden">（外部サイト、新しいタブで開く）</span>
         </a>
       );
-    } else if (entry.camelField === "requiresRepoTools") {
+    } else if (entry.camelField === "needsHooks" || entry.camelField === "requiresRepoTools") {
       body = value.length === 0 ? (
         <span class="meta-field-muted">なし</span>
       ) : (
