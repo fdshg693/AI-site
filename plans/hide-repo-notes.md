@@ -3,7 +3,7 @@ type: Plan
 status: implementing-in-progress
 steps: # 上から実行順
   exclude-notes: done # 一覧・ZIP・SKILL.md の探索から repo-notes/ を外す
-  wrap-up: todo
+  wrap-up: paused
 ---
 
 # skills-site に、スキルのリポジトリごとのメモを載せない 実装プラン
@@ -64,4 +64,10 @@ steps: # 上から実行順
 
 ## 報告事項
 
+- [x] `just skills-site-check`（埋め込みの計算と Astro のビルドを含む）は、有料 API を使うため動かしていない。CI の PR ビルドで確かめる（exclude-notes） → 報告のみ
+
 ## 完了記録
+
+- **完了範囲**: `SKILL.md` と同じフォルダの `repo-notes/` を、一覧・ZIP・スキルの探索から外した（`6b92aaf`）。`skills-site/AGENTS.md` と、アンブレラの `skill-tools-contract.md` の 9 節も更新した。
+- **検証結果**: `pnpm --prefix site/skills-site test` が全件通過。追加したテストは、修正前のコードでは失敗する。実際のスキル 132 個の一覧は、修正の前後で件数が変わらない（メモのあるスキルはまだ無い）。`just skills-site-check` は、`OPENROUTER_API_KEY` を使うため動かしていない。
+- **計画との差分**: 差分なし。
