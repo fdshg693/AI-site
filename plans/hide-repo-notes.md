@@ -1,8 +1,8 @@
 ---
 type: Plan
-status: ready
+status: implementing-in-progress
 steps: # 上から実行順
-  exclude-notes: todo # 一覧・ZIP・SKILL.md の探索から repo-notes/ を外す
+  exclude-notes: done # 一覧・ZIP・SKILL.md の探索から repo-notes/ を外す
   wrap-up: todo
 ---
 
