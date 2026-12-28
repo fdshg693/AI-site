@@ -55,6 +55,7 @@ steps: # 上から実行順
 ## ルール更新ポイント
 
 - `skills-site/AGENTS.md` の「スキル公開成果物の規約」: ZIP に `repo-notes/` を含めないことと、`CHANGELOG.md` は含めることを足す。
+- アンブレラの `maintenance/docs/skill-tools-contract.md` の 9 節: 「変更するまでは」の説明とこのプランへのリンクを消し、メモは載せないことだけを残す（アンブレラのコミット）。
 
 ## 進め方
 
