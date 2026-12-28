@@ -23,3 +23,5 @@ uvx --from git+https://github.com/fdshg693/aws-conventions@v1.1.0 aws-convention
 ## このフォルダだけを開いたとき
 
 アンブレラ（fdshg693/AI）の `site/` として clone されている前提。共通の手順（Junction・フックの作り方、`_umbrella/` の扱い、2 段階コミット）は [repo-layout](../maintenance/docs/repo-layout.md#サブモジュールを単体で開く)。ビルドや検査はアンブレラのルートの `just skills-site-check`・`just openrouter-site-*` などで行う（pnpm のワークスペースはアンブレラにある）。
+
+- このリポジトリが変更の中心になるプランは `plans/` に書き、[plans/AGENTS.md](plans/AGENTS.md) の運用に従う。
