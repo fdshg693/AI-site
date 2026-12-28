@@ -12,6 +12,7 @@ export const KNOWN_STATUSES = new Map([
 ]);
 
 const SKILL_FILE = "SKILL.md";
+const NOTES_DIRECTORY = "repo-notes";
 
 export function toPosix(value) {
   return value.split(path.sep).join("/");
@@ -97,8 +98,19 @@ async function exists(target) {
   }
 }
 
-async function walkFiles(directory, files = []) {
+/**
+ * Read a directory, leaving out a skill's per-repository notes: a `repo-notes/`
+ * folder next to a SKILL.md. Same rule as skill-tools, so a `repo-notes/`
+ * folder anywhere else (e.g. `references/repo-notes/`) is still published.
+ */
+async function readPublishedEntries(directory) {
   const entries = await fs.promises.readdir(directory, { withFileTypes: true });
+  if (!entries.some((entry) => entry.isFile() && entry.name === SKILL_FILE)) return entries;
+  return entries.filter((entry) => !(entry.isDirectory() && entry.name === NOTES_DIRECTORY));
+}
+
+async function walkFiles(directory, files = []) {
+  const entries = await readPublishedEntries(directory);
   for (const entry of entries) {
     if (entry.isSymbolicLink()) continue;
     const absolute = path.join(directory, entry.name);
@@ -110,7 +122,7 @@ async function walkFiles(directory, files = []) {
 
 async function findSkillFiles(directory, files = []) {
   if (!(await exists(directory))) return files;
-  const entries = await fs.promises.readdir(directory, { withFileTypes: true });
+  const entries = await readPublishedEntries(directory);
   for (const entry of entries) {
     if (entry.isSymbolicLink()) continue;
     const absolute = path.join(directory, entry.name);

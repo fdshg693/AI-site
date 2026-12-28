@@ -139,6 +139,57 @@ test("publishes nested skills independently and excludes only .env files", async
   assert.equal(aiParent.embeddingHash, hashEmbeddingText(buildEmbeddingText(aiParent)));
 });
 
+test("leaves a skill's repo-notes/ out of the file list, the ZIP, and skill discovery", async () => {
+  const fixture = await fixtureRepo();
+  const parentRoot = path.join(fixture.root, "tool", "plugin", "skills", "parent");
+  const added = {
+    "CHANGELOG.md": "changes\n",
+    "references/repo-notes/guide.md": "an ordinary bundled file\n",
+    "repo-notes/owner/repo/note.md": "note\n",
+    "repo-notes/owner/repo/SKILL.md": "---\nname: note-skill\ndescription: note\n---\n",
+    "child/repo-notes/owner/repo/note.md": "child note\n",
+  };
+  for (const [relative, text] of Object.entries(added)) {
+    const target = path.join(parentRoot, relative);
+    await fs.promises.mkdir(path.dirname(target), { recursive: true });
+    await fs.promises.writeFile(target, text);
+  }
+  // A skill that is itself named repo-notes is not a note.
+  const namesake = path.join(fixture.root, "tool", "plugin", "skills", "repo-notes");
+  await fs.promises.mkdir(namesake);
+  await fs.promises.writeFile(path.join(namesake, "SKILL.md"), "---\nname: repo-notes\ndescription: namesake\n---\n");
+
+  const output = path.join(fixture.root, "output");
+  const options = publicationOptions(fixture, output);
+  const { catalog } = await buildPublication(options);
+  assert.deepEqual(catalog.skills.map((skill) => skill.id).sort(), [
+    "tool/plugin/skills/duplicate/SKILL.md",
+    "tool/plugin/skills/parent/SKILL.md",
+    "tool/plugin/skills/parent/child/SKILL.md",
+    "tool/plugin/skills/repo-notes/SKILL.md",
+  ]);
+
+  const expectedFiles = {
+    "tool/plugin/skills/parent/SKILL.md": [
+      ".env.example",
+      "CHANGELOG.md",
+      "SKILL.md",
+      "child/SKILL.md",
+      "reference.md",
+      "references/repo-notes/guide.md",
+    ],
+    "tool/plugin/skills/parent/child/SKILL.md": ["SKILL.md"],
+  };
+  for (const [id, expected] of Object.entries(expectedFiles)) {
+    const skill = catalog.skills.find((candidate) => candidate.id === id);
+    assert.deepEqual(skill.files.map((file) => file.path).sort(), expected);
+    assert.deepEqual(
+      zipEntries(path.join(options.downloadRoot, zipFileName(id))).sort(),
+      expected.map((file) => `${skill.name}/${file}`),
+    );
+  }
+});
+
 test("rejects malformed frontmatter", () => {
   assert.throws(() => parseSkillDocument("---\nname: [broken\n---\n", "broken"), /invalid YAML frontmatter/);
 });
